@@ -82,6 +82,9 @@ dialog h2{margin:0 0 6px}dialog ul{list-style:none;margin:14px 0;padding:0}dialo
 .ust td{vertical-align:top}.secili td{background:#E8F0FC}.secili td:first-child{box-shadow:inset 4px 0 0 var(--bl);padding-left:12px}
 .bilgi h3{font-size:20px}.bilgi dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px 18px;margin:0}.bilgi dt{font-weight:600}.bilgi dd{margin:0;max-width:78ch}.bilgi ol{margin:0;padding-left:20px}.bilgi dd p{margin:0 0 6px}
 #arSvg text,#arFaz text{font-size:14px;fill:var(--fg)}
+/* kaynakça */
+.kaynakca{margin:0 0 28px;padding-left:34px;max-width:84ch}.kaynakca li{padding:8px 0;border-top:1px solid var(--cizgi);overflow-wrap:anywhere}.kaynakca small{display:block;font-size:14px;color:var(--fg2)}.kaynakca .yok{color:var(--fg2)}
+#kyMetin{width:100%;font:14px/1.5 monospace;padding:10px;margin-bottom:16px}
 /* görevler */
 .gorev{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--cizgi);font-size:15px}
 .gorev>b{width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid #9AA8B4;display:grid;place-items:center;font-size:14px}.gorev.tamam>b{background:var(--ok);border-color:var(--ok);color:#fff}

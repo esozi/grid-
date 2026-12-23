@@ -16,6 +16,7 @@ Kurulum yok: `index.html` dosyasını tarayıcıda aç.
 | `sehir.js`, `harita.js`, `oyun.js` | 33 baralı ilçe: yükler, araç, güneş, rüzgâr, PTF, SMF, tatbikat |
 | `sokak.js` | 400/230 V dört telli hat: faz dengesi, nötr akımı |
 | `ev.js` | Cihazlar, LED, tarifeler, fatura |
+| `kaynakca.js` | Kaynakça listesi ve kopyalama |
 | `grafik.js`, `ana.js`, `stil.css` | Çizgi grafikleri, bölümler arası geçiş, görünüm |
 
 ## Sınama
@@ -25,5 +26,6 @@ Kurulum yok: `index.html` dosyasını tarayıcıda aç.
 ## Gerçek veri ve varsayım
 
 Ülke üretimleri Our World in Data ve Ember, sınır kapasiteleri Ember Europe Electricity Interconnection Data (NTC, 2024; CC BY 4.0) ve Electricity Maps, hane fiyatları Eurostat, piyasa fiyatları EPİAŞ günlük bülteni (5 Aralık 2026 ve 20 Mayıs 2026), mesken tarifesi EPDK (4 Nisan 2026), iletkenler Öznur ve Prysmian katalogları.
+Bağlantılı tam liste: sayfadaki Kaynakça bölümü (`kaynakca.js`).
 Saatlik yük eğrileri, cihaz süreleri, hat uzunlukları ve akım sınırları varsayımdır; kodda VARSAYIM diye işaretlidir.
 Fiyatlar canlı değildir. Öğrenme aracıdır, proje hesabının yerine geçmez.

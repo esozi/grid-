@@ -12,7 +12,7 @@
 <header>
   <h1>Güç Sistemleri Atölyesi</h1>
   <nav aria-label="Bölümler">
-    <a href="#tezgah">Tezgâh</a><a href="#ariza">Arıza</a><a href="#harmonik">Harmonik</a><a href="#notlar">Notlar</a><a href="#dunya">Dünya</a><a href="#ilce">İlçe</a><a href="#sokak">Sokak</a><a href="#ev">Ev</a>
+    <a href="#tezgah">Tezgâh</a><a href="#ariza">Arıza</a><a href="#harmonik">Harmonik</a><a href="#notlar">Notlar</a><a href="#dunya">Dünya</a><a href="#ilce">İlçe</a><a href="#sokak">Sokak</a><a href="#ev">Ev</a><a href="#kaynakca">Kaynakça</a>
   </nav>
 </header>
 
@@ -285,7 +285,17 @@
   <p class="not">Tarife: EPDK, 4 Nisan 2026'dan beri geçerli mesken birim fiyatları. Tek zamanlıda günde 8 kWh'e kadar düşük kademe uygulanır. Üç zamanlıda gündüz 06-17, puant 17-22, gece 22-06. Yılda 3.000 kWh üstü tüketen ev 2027'de son kaynak tarifesine geçer ve bu hesap geçersiz olur. Cihaz güçleri, süreleri ve sigorta değerleri varsayımdır. Ülke fiyatları: Eurostat, 2026 ilk yarı, vergiler dahil.</p>
 </section>
 
-<footer><p class="not">Ülke verileri: Our World in Data ve Ember. Toptan fiyat: 23 Aralık 2026'ya kadar 30 günlük ortalama. Komşu hatları: Electricity Maps ve Ember. Fiyat günleri: EPİAŞ günlük bültenleri. Bu bir öğrenme aracıdır, gerçek proje hesabının yerine geçmez.</p></footer>
+<section class="sayfa" id="kaynakca" hidden>
+  <h2>Kaynakça</h2>
+  <p class="giris">Atölyedeki gerçek verilerin nereden geldiği ve nerede kullanıldığı. Erişim tarihi: 24 Aralık 2026.</p>
+  <div class="dugmeler"><button id="kyKopya">Kaynakçayı kopyala</button><span class="not" id="kyDurum" role="status"></span></div>
+  <textarea id="kyMetin" rows="8" aria-label="Kaynakça metni" readonly hidden></textarea>
+  <div id="kyListe"></div>
+  <h3>Kaynağı olmayanlar</h3>
+  <p>Çalışma notları genel ders bilgisiyle yazıldı, tek bir kitaptan alınmadı. Ödevde ya da tezde kullanacaksan bilgiyi bir ders kitabından doğrula ve kitabı kaynak göster. Saatlik yük eğrileri, cihaz süreleri, hat uzunlukları ve akım sınırları ise varsayımdır.</p>
+</section>
+
+<footer><p class="not">Ülke verileri: Our World in Data ve Ember. Toptan fiyat: 23 Aralık 2026'ya kadar 30 günlük ortalama. Komşu hatları: Electricity Maps ve Ember. Fiyat günleri: EPİAŞ günlük bültenleri. Bu bir öğrenme aracıdır, gerçek proje hesabının yerine geçmez. <a href="#kaynakca">Bütün kaynaklar</a></p></footer>
 
 <dialog id="rapor" aria-labelledby="raporBaslik"></dialog>
 <div id="ipucuKutu" hidden></div>
@@ -302,6 +312,7 @@
 <script src="dunya.js"></script>
 <script src="sokak.js"></script>
 <script src="ev.js"></script>
+<script src="kaynakca.js"></script>
 <script src="ana.js"></script>
 </body>
 </html>
