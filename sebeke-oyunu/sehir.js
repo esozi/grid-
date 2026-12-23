@@ -179,4 +179,4 @@ const SENARYOLAR = [
 ];
 
 if (typeof module !== 'undefined')
-  module.exports = { HATLAR, ILETKENLER, iletkenTak, uzunluk, YUK_VERISI, ILK_ACIK, BILINEN_EN_IYI, VMIN, VMAX, TUR, ADLAR, haneSayisi, yukler, nominalYukler, NOBETLER, SENARYOLAR, GUNLER, HANELER, TRAFO_KVA, trafoDoluluk };
+  module.exports = { X_KM, HATLAR, ILETKENLER, iletkenTak, uzunluk, YUK_VERISI, ILK_ACIK, BILINEN_EN_IYI, VMIN, VMAX, TUR, ADLAR, haneSayisi, yukler, nominalYukler, NOBETLER, SENARYOLAR, GUNLER, HANELER, TRAFO_KVA, trafoDoluluk };

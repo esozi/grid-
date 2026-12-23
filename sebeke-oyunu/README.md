@@ -9,6 +9,7 @@ Kurulum yok: `index.html` dosyasını tarayıcıda aç.
 |---|---|
 | `cozucu.js` | Newton-Raphson güç akışı, 3 faz kısa devre, en iyi anahtar düzenini arama |
 | `tezgah.js` | Kendi şebekeni çizme, elle hesap, Newton-Raphson adımları |
+| `ariza.js` | Arıza laboratuvarı: simetrili bileşenler, koruma, kesinti, bilgi notu, sebep sonuç tablosu |
 | `harmonik.js` | Frekans taraması ve harmonik yük akışı |
 | `notlar.js` | İngilizce soru, Türkçe açıklama biçiminde çalışma notları |
 | `ulkeler.js`, `dunya.js` | Ülke verileri, komşu bağlantıları, kritik durumlar, Türkiye'nin bir günü, gündem |

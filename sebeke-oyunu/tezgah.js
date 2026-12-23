@@ -161,5 +161,5 @@ id('tzGeri').onclick = () => { Object.assign(T, JSON.parse(gecmis.pop())); secil
 id('tzVn').onchange = e => { T.vn = +e.target.value; degisti(); }; id('tzSk').onchange = e => { T.sk = +e.target.value; degisti(); };
 id('nrGeri').onclick = () => { adim--; nr(); }; id('nrIleri').onclick = () => { adim++; nr(); };
 id('nrMatrisler').onclick = e => { if (e.target.dataset.matris) { matris = e.target.dataset.matris; nr(); } };
-SAYFA.tezgah = () => { coz(); ciz(); };
+SAYFA.tezgah = () => { coz(); ciz(); yazKayit('atolye-tezgah', T); };   // çizimi Arıza bölümü de okur
 }

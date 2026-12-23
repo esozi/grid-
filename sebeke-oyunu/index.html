@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Güç Sistemleri Atölyesi</title>
-<meta name="claude:search" content="Güç sistemleri mühendisliği öğrenme atölyesi, Türkçe ve İngilizce terimlerle. Bara ve hat çizip Newton-Raphson güç akışını adım adım izleme, radyal, halka ve dağıtık üretim, kısa devre, harmonik yük akışı ve frekans taraması, çalışma notları, ülkelerin üretim karışımı ve enterkoneksiyonları, enerji krizleri, EPİAŞ PTF ve SMF fiyatları, 33 baralı ilçe, elektrikli araç, güneş, rüzgâr, sokakta üç faz ve tek faz, evde LED, tarife ve fatura. Açık renkli, etkileşimli.">
+<meta name="claude:search" content="Güç sistemleri mühendisliği öğrenme atölyesi, Türkçe ve İngilizce terimlerle. Bara ve hat çizip Newton-Raphson güç akışını adım adım izleme, radyal, halka ve dağıtık üretim, arıza laboratuvarı (tek faz-toprak, faz-faz, iki faz-toprak, üç faz, kopuk tel, nötr kopması), simetrili bileşenler, nötr topraklama, koruma, sebep sonuç tablosu, kısa devre, harmonik yük akışı ve frekans taraması, çalışma notları, ülkelerin üretim karışımı ve enterkoneksiyonları, enerji krizleri, EPİAŞ PTF ve SMF fiyatları, 33 baralı ilçe, elektrikli araç, güneş, rüzgâr, sokakta üç faz ve tek faz, evde LED, tarife ve fatura. Açık renkli, etkileşimli.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="stil.css">
 </head>
@@ -12,7 +12,7 @@
 <header>
   <h1>Güç Sistemleri Atölyesi</h1>
   <nav aria-label="Bölümler">
-    <a href="#tezgah">Tezgâh</a><a href="#harmonik">Harmonik</a><a href="#notlar">Notlar</a><a href="#dunya">Dünya</a><a href="#ilce">İlçe</a><a href="#sokak">Sokak</a><a href="#ev">Ev</a>
+    <a href="#tezgah">Tezgâh</a><a href="#ariza">Arıza</a><a href="#harmonik">Harmonik</a><a href="#notlar">Notlar</a><a href="#dunya">Dünya</a><a href="#ilce">İlçe</a><a href="#sokak">Sokak</a><a href="#ev">Ev</a>
   </nav>
 </header>
 
@@ -49,6 +49,60 @@
   <div class="scroll" id="nrMatris"></div>
   <p class="not" id="nrMatrisNot"></p>
   <div class="kutu" id="tzGorev" style="margin-top:28px"></div>
+</section>
+
+<section class="sayfa" id="ariza" hidden>
+  <h2>Arıza laboratuvarı</h2>
+  <p class="giris">Bir arıza seç, şebekede bir hatta ya da baraya dokun. Ne olduğunu, neden olduğunu, nasıl çözüldüğünü ve başka türlü kursaydın ne olacağını gör.</p>
+  <div class="dugmeler" id="arHazir" aria-label="Hazır arıza senaryoları"></div>
+  <div class="gosterge" id="arGosterge"></div>
+  <div class="cift">
+    <div>
+      <div class="dugmeler" id="arSekil" aria-label="Şebeke şekli"></div>
+      <div class="yuzey"><svg id="arSvg" viewBox="0 0 925 390" role="group" aria-label="Arıza şebekesi" style="display:block;width:100%;min-width:720px;height:auto"></svg></div>
+      <p class="not">Arızayı taşımak için başka bir hatta ya da baraya dokun. TM indirici merkezdir. Yüzdeler, arıza sürerken o barada kalan en düşük faz gerilimidir.</p>
+    </div>
+    <aside>
+      <div><h3>Arıza türü</h3><div class="dugmeler" id="arTur"></div></div>
+      <div><h3>Nötr nasıl topraklı?</h3><div class="dugmeler" id="arNotrSec"></div></div>
+      <div><h3>Hat</h3><div class="dugmeler"><button data-hattur="havai">Havai</button><button data-hattur="kablo">Yer altı kablosu</button></div></div>
+      <div><h3>Neden</h3><div class="dugmeler"><button data-gecici="0">Kalıcı</button><button data-gecici="1">Geçici</button></div></div>
+      <div><h3>Bağlantı hattını kim kapatır?</h3><div class="dugmeler"><button data-oto="elle">Ekip, elle</button><button data-oto="uzaktan">Uzaktan</button></div></div>
+      <label class="kayar" for="arRf"><span>Toprağa geçiş direnci<b id="arRfD"></b></span><input id="arRf" type="range" min="1" max="800" step="1"></label>
+      <label for="arSk">Kaynağın kısa devre gücü<select id="arSk"><option value="100">100 MVA, zayıf</option><option value="250">250 MVA</option><option value="500">500 MVA</option><option value="1000">1000 MVA, güçlü</option></select></label>
+    </aside>
+  </div>
+
+  <h2>Bilgi notu</h2>
+  <div class="kutu bilgi" id="arNot"></div>
+  <h3 style="margin-top:24px">Sebep sonuç tablosu</h3>
+  <div class="scroll" style="margin-top:0"><table class="tablo orta ust" id="arSebep"><thead><tr><th>Sebep</th><th>Sonuç</th><th>Çözüm</th><th>Alternatif</th></tr></thead><tbody></tbody></table></div>
+  <div class="dugmeler" style="margin-top:14px"><button class="ana" id="arEkle">Arıza defterime ekle</button><button id="arKopya">Notu ve tabloyu kopyala</button></div>
+  <div id="arDefterKap" hidden><h3 style="margin-top:24px">Arıza defterim</h3><div class="scroll" style="margin-top:0"><table class="tablo genis ust" id="arDefter"><thead><tr><th>Senaryo</th><th>Ana sebep</th><th>Sonuç</th><th>Çözüm</th><th>Alternatif</th><th></th></tr></thead><tbody></tbody></table></div></div>
+
+  <h2>Aynı arıza, başka şebekede</h2>
+  <div class="scroll"><table class="tablo orta ust" id="arEger"><thead><tr><th>Şebeke</th><th>Arıza akımı</th><th>Karanlıkta kalan ev</th><th>En uzun kesinti</th><th>Verilemeyen</th><th>Bedeli</th></tr></thead><tbody></tbody></table></div>
+  <h2>Aynı tek faz-toprak arızası, başka nötrle</h2>
+  <p>Toprak arızasında akımı belirleyen en önemli seçim budur. Akımı küçültürsen sağlam fazlardaki gerilim yükselir, gerilimi tutarsan akım büyür.</p>
+  <div class="scroll"><table class="tablo orta ust" id="arNotr"><thead><tr><th>Nötr</th><th>Bağlantı</th><th>Toprak akımı</th><th>Sağlam faz gerilimi</th><th>Toprak gerilimi</th><th>Röle</th><th>Karanlıkta kalan ev</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Hesap: simetrili bileşenler</h2>
+  <div class="esit">
+    <div><h3>Arıza yerinde faz gerilimleri, toprağa göre</h3><svg id="arFaz" viewBox="0 0 380 340" style="display:block;width:100%;max-width:440px"></svg><p class="not">Kesikli: arızadan önce. Dolu: arıza anında. Çember, normal faz gerilimidir.</p></div>
+    <div><div class="elle" id="arElle" style="padding:0"></div></div>
+  </div>
+
+  <h2>Arıza türleri</h2>
+  <div class="scroll"><table class="tablo orta ust" id="arTurTablo"><thead><tr><th>Tür</th><th>Görülme payı</th><th>Tipik neden</th><th>Bileşen devreleri</th></tr></thead><tbody></tbody></table></div>
+  <p class="not">Paylar havai hatlar içindir, kaynaktan kaynağa değişir: <a href="https://en.wikipedia.org/wiki/Electrical_fault" target="_blank" rel="noopener">Wikipedia</a> ve <a href="https://my.ece.utah.edu/~ece3600/ECE3600_Week14_S23.pdf" target="_blank" rel="noopener">Utah Üniversitesi ders notu</a>. Toprak arızalarının yaklaşık %80 kadarı geçicidir (<a href="https://selinc.com/api/download/2605/?lang=en" target="_blank" rel="noopener">SEL</a>).</p>
+
+  <h2>Sokakta: nötr teli koparsa</h2>
+  <p>Nötr kopunca üç ev birbirine seri kalır ve 400 V aralarında paylaşılır. Az yük çeken ev en yüksek gerilimi görür.</p>
+  <div class="cift"><div><div class="gosterge" id="nkSonuc" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0"></div><p id="nkYazi"></p><p><b>Çözüm:</b> hattı kes, nötr bağlantısını onar, zarar gören evleri kontrol et. <b>Alternatif:</b> evin girişine aşırı ve düşük gerilim rölesi, nötrün birden çok noktada topraklanması, sıkı klemens bakımı.</p></div>
+    <aside><label class="kayar" for="nk0"><span>Ev 1<b id="nk0D"></b></span><input id="nk0" type="range" min="0.1" max="6" step="0.1"></label><label class="kayar" for="nk1"><span>Ev 2<b id="nk1D"></b></span><input id="nk1" type="range" min="0.1" max="6" step="0.1"></label><label class="kayar" for="nk2"><span>Ev 3<b id="nk2D"></b></span><input id="nk2" type="range" min="0.1" max="6" step="0.1"></label></aside></div>
+
+  <div class="kutu" id="arGorev" style="margin-top:28px"></div>
+  <p class="not">Hesap: 34,5 kV, gerilim katsayısı 1,1, yükler ihmal, hat arızası hattın ortasında. 20 Ω nötr direnci ve 1000 A sınırı: <a href="https://web.itu.edu.tr/ozverenf/documents/topraklama.pdf" target="_blank" rel="noopener">İTÜ ders notu</a>. Varsayımlar: her hattın başında kesici, bir ev akşam 1 kW, elle manevra 45 dk, uzaktan 1 dk, onarım havai hatta 3 saat, barada 4 saat, kabloda 8 saat, toprak rölesi eşiği 40 A, hattın sıfır bileşen değerleri. Bu bir öğrenme aracıdır, koruma ayarı hesabı değildir.</p>
 </section>
 
 <section class="sayfa" id="harmonik" hidden>
@@ -243,6 +297,7 @@
 <script src="oyun.js"></script>
 <script src="tezgah.js"></script>
 <script src="harmonik.js"></script>
+<script src="ariza.js"></script>
 <script src="notlar.js"></script>
 <script src="dunya.js"></script>
 <script src="sokak.js"></script>

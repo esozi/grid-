@@ -64,4 +64,4 @@ SAYFA.harmonik = () => {
 id('hrAyar').oninput = () => { for (const [k] of ALAN) h[k] = +id('hr_' + k).value; SAYFA.harmonik(); };
 id('hrDene').onclick = e => { const i = e.target.dataset.i; if (i) { Object.assign(h, DENE[i][1]); SAYFA.harmonik(); } };
 }
-if (typeof module !== 'undefined') module.exports = { harmonikZ, harmonikAkis };
+if (typeof module !== 'undefined') module.exports = { KAR, harmonikZ, harmonikAkis };
