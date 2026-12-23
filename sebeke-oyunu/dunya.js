@@ -66,7 +66,12 @@ const toplam = u => u.uretim.reduce((a, b) => a + b, 0), adi = k => ULKELER[k]?.
 const karisim = u => `<div class="karisim">${u.uretim.map((x, i) => (x ? `<i title="${KAYNAK[i][0]}: %${sayi(100 * x / toplam(u), 1)}" style="width:${100 * x / toplam(u)}%;background:${KAYNAK[i][1]}"></i>` : '')).join('')}</div>`;
 const yok = '<span class="not">veri yok</span>';
 const komsular = k => (k === 'TR' ? TR_BAGLANTI.map(([kim, g, c, d]) => ({ kim, mw: Math.max(g, c), yazi: g || c ? `al ${sayi(g)}, ver ${sayi(c)} MW` : 'kapalı', kapali: /devrede değil|kullanılmıyor/.test(d), d })) :
-  Object.entries(BAGLANTI).filter(([b]) => b.split('_').includes(k)).map(([b, mw]) => ({ kim: b.split('_').find(x => x !== k), mw, yazi: mw ? sayi(mw) + ' MW' : 'MW bilinmiyor' })).concat(TR_BAGLANTI.filter(t => t[0] === k).map(([, g, c, d]) => ({ kim: 'TR', mw: Math.max(g, c), yazi: `${sayi(Math.max(g, c))} MW`, kapali: /devrede değil|kullanılmıyor/.test(d) }))));
+  Object.entries(BAGLANTI).filter(([b]) => b.split('_').includes(k)).map(([b, mw]) => {
+    const [x, y] = b.split('_'), kim = x === k ? y : x;
+    if (!Array.isArray(mw)) return { kim, mw, yazi: mw ? sayi(mw) + ' MW' : 'kaynakta sayı yok' };
+    const [ver, al] = x === k ? mw : [mw[1], mw[0]];
+    return { kim, mw: Math.max(ver, al), yazi: `al ${sayi(al)}, ver ${sayi(ver)} MW` };
+  }).concat(TR_BAGLANTI.filter(t => t[0] === k).map(([, g, c, d]) => ({ kim: 'TR', mw: Math.max(g, c), yazi: `${sayi(Math.max(g, c))} MW`, kapali: /devrede değil|kullanılmıyor/.test(d) }))));
 
 function ulkeCiz() {
   const u = ULKELER[D.ulke], v = ULKELER[D.diger];
@@ -84,7 +89,7 @@ function komsuCiz(u) {
   const s = id('dnSvg'), L = komsular(D.ulke); s.replaceChildren();
   const cx = 330, cy = 215;
   L.forEach((k, i) => {
-    const a = -Math.PI / 2 + 2 * Math.PI * (i + .5) / L.length, x = cx + 245 * Math.cos(a), y = cy + 165 * Math.sin(a), sec = !!ULKELER[k.kim];
+    const a = -Math.PI / 2 + 2 * Math.PI * (i + .5) / L.length, kos = Math.cos(a), x = cx + 250 * Math.sign(kos) * Math.abs(kos) ** .7, y = cy + 165 * Math.sin(a), sec = !!ULKELER[k.kim];
     el('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: k.kapali ? '#9AA8B4' : '#257de0', 'stroke-width': k.kapali || !k.mw ? 2 : 2 + Math.min(14, k.mw / 350), 'stroke-dasharray': k.kapali ? '6 6' : 'none' }, s);
     const g = el('g', sec ? { class: 'hit', tabindex: 0, role: 'button', 'aria-label': adi(k.kim) + ' seç' } : {}, s);
     el('rect', { x: x - 72, y: y - 23, width: 144, height: 46, rx: 6, fill: '#fff', stroke: sec ? '#1D5FD1' : '#9AA8B4', 'stroke-width': 1.5, class: 'cip' }, g);
@@ -92,7 +97,7 @@ function komsuCiz(u) {
     if (sec) { const f = () => { D.ulke = k.kim; if (D.diger === k.kim) D.diger = 'TR'; hepsi(); }; g.addEventListener('click', f); g.addEventListener('keydown', e => { if (e.key === 'Enter') f(); }); }
   });
   el('rect', { x: cx - 78, y: cy - 27, width: 156, height: 54, rx: 6, fill: '#14212B' }, s); el('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', style: 'fill:#fff;font-weight:700;font-size:17px' }, s, u.ad);
-  id('dnKomsuNot').textContent = D.ulke === 'TR' ? 'Kesikli çizgi: bağlantı var ama kullanılmıyor. Kaynak: Ember, 2026. Eylülde açılan Birecik - Halep hattı Suriye için 500 MW daha ekliyor, tabloda henüz yok.' : L.length ? 'Kalın çizgi daha büyük kapasitedir. Değerler Electricity Maps yapılandırmasından; "MW bilinmiyor" olanlarda hat var ama kaynakta sayı yok.' : 'Bu seçim için sınır bağlantısı verisi yok.';
+  id('dnKomsuNot').textContent = D.ulke === 'TR' ? 'Kesikli çizgi: bağlantı var ama kullanılmıyor. Kaynak: Ember, 2026. Eylülde açılan Birecik - Halep hattı Suriye için 500 MW daha ekliyor, tabloda henüz yok.' : L.length ? '"Al" ve "ver", o yönde ticarete açık yaklaşık kapasitedir (NTC, 2024). Kaynak: Ember; orada olmayan hatlarda Electricity Maps. Bu sayılar sabit değildir: Orta Avrupa’da kapasite her gün akış tabanlı yöntemle yeniden hesaplanır.' : 'Bu seçim için sınır bağlantısı verisi yok.';
 }
 function krizCiz() {
   id('dnKriz').innerHTML = KRIZ.map((k, i) => `<label class="secenek"><input type="checkbox" data-kriz="${i}"${D.kriz.includes(i) ? ' checked' : ''}><span>${k.ad}</span></label>`).join('');

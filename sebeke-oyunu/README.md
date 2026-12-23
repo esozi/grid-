@@ -24,6 +24,6 @@ Kurulum yok: `index.html` dosyasını tarayıcıda aç.
 
 ## Gerçek veri ve varsayım
 
-Ülke üretimleri Our World in Data ve Ember, hane fiyatları Eurostat, piyasa fiyatları EPİAŞ günlük bülteni (5 Aralık 2026 ve 20 Mayıs 2026), mesken tarifesi EPDK (4 Nisan 2026), iletkenler Öznur ve Prysmian katalogları.
+Ülke üretimleri Our World in Data ve Ember, sınır kapasiteleri Ember Europe Electricity Interconnection Data (NTC, 2024; CC BY 4.0) ve Electricity Maps, hane fiyatları Eurostat, piyasa fiyatları EPİAŞ günlük bülteni (5 Aralık 2026 ve 20 Mayıs 2026), mesken tarifesi EPDK (4 Nisan 2026), iletkenler Öznur ve Prysmian katalogları.
 Saatlik yük eğrileri, cihaz süreleri, hat uzunlukları ve akım sınırları varsayımdır; kodda VARSAYIM diye işaretlidir.
 Fiyatlar canlı değildir. Öğrenme aracıdır, proje hesabının yerine geçmez.
