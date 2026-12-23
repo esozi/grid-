@@ -3,81 +3,250 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Şebeke Nöbeti</title>
-<meta name="claude:search" content="Dağıtım şebekesi simülasyon oyunu. 33 mahalleli bir şehirde hatları açıp kapatarak kaybı, gerilimi ve yüklenmeyi yönetirsin. Senaryo modunda elektrikli araç, çatı güneşi ve rüzgâr türbini paylarını değiştirip 24 saatlik pik, kayıp ve gerilim grafiklerini karşılaştırırsın. Sonuçlar tarayıcıda çalışan Newton-Raphson güç akışından gelir. Koyu renkli kontrol odası görünümü.">
+<title>Güç Sistemleri Atölyesi</title>
+<meta name="claude:search" content="Güç sistemleri mühendisliği öğrenme atölyesi, Türkçe ve İngilizce terimlerle. Bara ve hat çizip Newton-Raphson güç akışını adım adım izleme, radyal, halka ve dağıtık üretim, kısa devre, harmonik yük akışı ve frekans taraması, çalışma notları, ülkelerin üretim karışımı ve enterkoneksiyonları, enerji krizleri, EPİAŞ PTF ve SMF fiyatları, 33 baralı ilçe, elektrikli araç, güneş, rüzgâr, sokakta üç faz ve tek faz, evde LED, tarife ve fatura. Açık renkli, etkileşimli.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
 <header>
-  <h1>Şebeke Nöbeti</h1>
-  <nav aria-label="Mod">
-    <button id="modSenaryo" aria-pressed="true">Senaryo</button>
-    <button id="modNobet" aria-pressed="false">Nöbet</button>
+  <h1>Güç Sistemleri Atölyesi</h1>
+  <nav aria-label="Bölümler">
+    <a href="#tezgah">Tezgâh</a><a href="#harmonik">Harmonik</a><a href="#notlar">Notlar</a><a href="#dunya">Dünya</a><a href="#ilce">İlçe</a><a href="#sokak">Sokak</a><a href="#ev">Ev</a>
   </nav>
-  <p id="altyazi"></p>
 </header>
 
-<section id="gosterge" aria-label="Anlık değerler"></section>
-
-<main>
-  <div id="haritaKap" tabindex="-1"><svg id="harita" viewBox="0 0 1056 590" role="group" aria-label="Şehrin 33 baralı şebekesi"></svg></div>
-  <aside>
-    <div id="nobetPanel" hidden></div>
-    <div id="uyari" role="status"></div>
-    <div id="secili"></div>
-    <div class="dugmeler">
-      <button id="ipucu">İpucu ver</button>
-      <button id="geri">Geri al</button>
-      <button id="ilk">İlk düzen</button>
-      <button id="eniyi">En iyi düzeni ara</button>
+<section class="sayfa" id="tezgah">
+  <h2>Şebekeni kendin çiz</h2>
+  <p class="giris">Baraları taşı, hat ekle, üretim koy. DIgSILENT gibi programların arka planda yaptığı güç akışını her değişiklikte yeniden çözüyor ve hesabı adım adım gösteriyoruz.</p>
+  <div class="dugmeler" id="tzSablonlar" aria-label="Hazır şebeke biçimleri"></div>
+  <div class="gosterge" id="tzGosterge"></div>
+  <div class="cift">
+    <div>
+      <div class="dugmeler" id="tzAraclar" aria-label="Araçlar">
+        <button data-arac="sec">Seç ve taşı</button><button data-arac="bara">Bara ekle</button><button data-arac="hat">Hat ekle</button><button data-arac="sil">Sil</button><button id="tzGeri">Geri al</button>
+      </div>
+      <div class="yuzey"><svg id="tzSvg" viewBox="0 0 900 480" role="group" aria-label="Çizim alanı"></svg></div>
+      <p class="not" id="tzNot"></p>
+      <p class="lejant"><span><i style="background:var(--ok)"></i>yüklenme %60 altı</span><span><i style="background:var(--wr)"></i>%60-90</span><span><i style="background:var(--bd)"></i>%90 üstü</span><span><i class="kesik"></i>açık hat</span><span>Ok, aktif gücün yönüdür. Çizgi kalınlığı iletkenin kesitidir.</span></p>
     </div>
-    <ol id="gunluk" hidden></ol>
-  </aside>
-</main>
-<p id="lejant">
-  <span><i style="background:var(--ok)"></i>yüklenme %60 altı</span><span><i style="background:var(--wr)"></i>%60-90</span><span><i style="background:var(--bd)"></i>%90 üstü</span><span><i class="kesik"></i>açık hat</span><span>Akan çizgiler gücün yönünü gösterir. Numaralar hatların kendisi: dokun, sonra aç ya da kapat.</span>
-</p>
+    <div style="display:grid;gap:18px">
+      <aside id="tzPanel"></aside>
+      <div class="kutu">
+        <h3>Şebeke ayarı</h3>
+        <label for="tzVn">Gerilim<select id="tzVn"><option value="10.5">10,5 kV</option><option value="15.8">15,8 kV</option><option value="34.5">34,5 kV (Türkiye'de yaygın)</option></select></label>
+        <label for="tzSk">Kaynağın kısa devre gücü<select id="tzSk"><option value="100">100 MVA, zayıf</option><option value="250">250 MVA</option><option value="500">500 MVA</option><option value="1000">1000 MVA, güçlü</option></select></label>
+      </div>
+    </div>
+  </div>
 
-<section id="senaryoAlani">
-  <h2>Mahalle değişirse ne olur?</h2>
-  <div id="hazir" class="dugmeler" aria-label="Hazır senaryolar"></div>
-  <div id="ayarlar">
-    <label for="ayEv"><span>Elektrikli araçlı hane <b id="ayEvD"></b></span><input id="ayEv" type="range" min="0" max="100" step="5"></label>
-    <label for="ayGunes"><span>Çatısında panel olan hane <b id="ayGunesD"></b></span><input id="ayGunes" type="range" min="0" max="100" step="5"></label>
-    <label for="ayRuzgar"><span>Rüzgâr türbini, 900 kW <b id="ayRuzgarD"></b></span><input id="ayRuzgar" type="range" min="0" max="4" step="1"></label>
-    <label for="aySaat"><span>Haritadaki saat <b id="aySaatD"></b></span><input id="aySaat" type="range" min="0" max="23.5" step="0.5"></label>
-    <label for="ayAkilli" class="kutu"><input id="ayAkilli" type="checkbox"><span>Akıllı şarj: araçlar geceye kaysın</span></label>
-  </div>
-  <p id="yorum"></p>
-  <div id="grafikler">
-    <figure><figcaption>Trafodan çekilen güç, MW</figcaption><p class="ozet" id="gNetO"></p><svg id="gNet"></svg></figure>
-    <figure><figcaption>Tüketim ve yerel üretim, MW</figcaption><p class="ozet" id="gUretO"></p><svg id="gUret"></svg></figure>
-    <figure><figcaption>Hat kaybı, kW</figcaption><p class="ozet" id="gKayipO"></p><svg id="gKayip"></svg></figure>
-    <figure><figcaption>En düşük ve en yüksek gerilim, pu</figcaption><p class="ozet" id="gGerO"></p><svg id="gGer"></svg></figure>
-  </div>
-  <p class="not">Grafiğe dokununca harita o saate gider. Kesikli gri çizgi, aynı anahtar düzeninde bugünkü mahalledir.</p>
-  <h2>Senaryoları yan yana koy</h2>
-  <div class="dugmeler"><button id="kaydet">Bu denemeyi listeye ekle</button></div>
-  <div class="scroll"><table id="karsilastir"><thead><tr><th>Senaryo</th><th>Trafo piki</th><th>Pik saati</th><th>Günlük kayıp</th><th>En düşük gerilim</th><th>En yüksek gerilim</th><th>En dolu hat</th><th>Trafoya geri akış</th><th></th></tr></thead><tbody></tbody></table></div>
-  <p class="not">Tablo, haritada şu an kurulu olan anahtar düzeniyle hesaplanır. Düzeni değiştirince bütün satırlar yenilenir.</p>
+  <h2>Program arka planda ne yapıyor?</h2>
+  <p>Bilinen: her baranın P ve Q değeri. Aranan: gerilimi ve açısı. Denklemler doğrusal olmadığı için tek adımda çözülmez. Program tahminle başlar, hatayı ölçer, düzeltir. Adımları kendin ilerlet.</p>
+  <div class="dugmeler"><button id="nrGeri">Önceki adım</button><button id="nrIleri" class="ana">Sonraki adım</button><b id="nrAdim" style="align-self:center;padding:0 8px"></b></div>
+  <p id="nrYazi" class="sonuc"></p>
+  <div class="scroll"><table class="tablo orta" id="nrTablo"></table></div>
+  <div class="dugmeler" id="nrMatrisler" style="margin-top:18px"><button data-matris="y">Y matrisi</button><button data-matris="j">Jacobian</button></div>
+  <div class="scroll" id="nrMatris"></div>
+  <p class="not" id="nrMatrisNot"></p>
+  <div class="kutu" id="tzGorev" style="margin-top:28px"></div>
 </section>
 
-<section id="aciklama">
-  <h2>Nasıl hesaplanıyor?</h2>
+<section class="sayfa" id="harmonik" hidden>
+  <h2>Harmonik laboratuvarı</h2>
+  <p class="giris">Üç baralı bir 34,5 kV şebeke: Bara 1 kaynak, Bara 2 motor sürücüsü (harmonik akımı basar), Bara 3 kondansatör ve yük. Şebekeyi değiştir, rezonansın nereye kaydığını gör.</p>
+  <div class="dugmeler" id="hrDene" aria-label="Hazır durumlar"></div>
+  <p class="sonuc" id="hrSonuc"></p>
+  <div class="cift">
+    <figure class="buyuk"><figcaption>Frekans taraması: empedans (Ω), yatayda harmonik derecesi h</figcaption><p class="ozet" id="hrGrafO"></p><svg id="hrGraf"></svg></figure>
+    <aside id="hrAyar"></aside>
+  </div>
+  <h2>Harmonik yük akışı</h2>
+  <p>Tarama yalnız empedansı gösterir. Asıl soru, sürücünün bastığı akımla çarpınca ne olduğudur: V(h) = Z(h) · I(h). Altı darbeli bir sürücüde I(h) yaklaşık olarak I₁ / h kadardır.</p>
+  <div class="scroll"><table class="tablo orta" id="hrTablo"><thead><tr><th>Harmonik</th><th>Basılan akım</th><th>Bara 1</th><th>Bara 2</th><th>Bara 3</th></tr></thead><tbody></tbody></table></div>
+  <p class="not">Kırmızı: IEEE 519-2022, 1-69 kV sınırı aşıldı (tek harmonik %3, toplam %5). Model basitleştirilmiştir: dengeli üç faz, tek kaynak, deri etkisi √h ile yaklaşık.</p>
+  <div class="kutu" id="hrGorev" style="margin-top:28px"></div>
+</section>
+
+<section class="sayfa" id="notlar" hidden>
+  <h2>Çalışma notları</h2>
+  <p class="giris">Her notta İngilizce soru, Türkçe açıklama, sık yapılan yanlış ve terimlerin karşılığı var. Önce kendin cevapla, sonra aç.</p>
+  <div class="dugmeler" id="ntKonu" aria-label="Konular"></div>
+  <label for="ntAra" style="display:block;max-width:420px">Notlarda ara<input id="ntAra" type="text" placeholder="rezonans, slack, PTF"></label>
+  <p class="not" id="ntSay"></p>
+  <div id="ntListe" style="margin-top:12px"></div>
+  <h2>Açı deneyi: güç neden akar?</h2>
+  <div class="cift">
+    <figure class="buyuk"><figcaption>P ve Q (pu), yatayda yük açısı δ (derece)</figcaption><p class="ozet"><span class="lj"><i class="c" style="background:#257de0"></i>P, aktif güç</span><span class="lj"><i class="c" style="background:#D98E04"></i>Q, reaktif güç</span></p><svg id="acGraf"></svg></figure>
+    <aside>
+      <label class="kayar" for="acD"><span>Açı farkı δ<b id="acDD"></b></span><input id="acD" type="range" min="0" max="180" step="2.5" value="30"></label>
+      <label class="kayar" for="acV"><span>Alan uçta gerilim<b id="acVD"></b></span><input id="acV" type="range" min="0.8" max="1.1" step="0.01" value="1"></label>
+      <label class="kayar" for="acX"><span>Hattın reaktansı X<b id="acXD"></b></span><input id="acX" type="range" min="0.1" max="1" step="0.05" value="0.5"></label>
+      <div class="elle" id="acSonuc"></div>
+    </aside>
+  </div>
+  <h2>Bütün dersi izlemek istersen</h2>
+  <p><a href="https://www.youtube.com/playlist?list=PLJ6D5IDfykwI" target="_blank" rel="noopener">Power System Analysis: Full Course (24 Chapters)</a>, Power System Academy, İngilizce. Buradaki notlar o kursun özeti değildir, ayrı yazıldı.</p>
+</section>
+
+<section class="sayfa" id="dunya" hidden>
+  <h2>Dünya ne kullanıyor?</h2>
+  <p class="giris">Bir ülke seç: elektriği nereden geliyor, kime bağlı, ev ne ödüyor? Sonra kritik durumları üst üste koy.</p>
+  <div class="esit" style="max-width:720px"><label for="dnUlke">Ülke<select id="dnUlke"></select></label><label for="dnDiger">Karşılaştır<select id="dnDiger"></select></label></div>
+  <p class="sonuc" id="dnYazi" style="margin-top:16px"></p>
+  <div class="esit">
+    <div><div id="dnKar"></div><table class="tablo" id="dnTablo" style="margin-top:14px"></table></div>
+    <div><h3>Bağlı olduğu ülkeler</h3><div class="yuzey"><svg id="dnSvg" viewBox="0 0 660 430" role="group" aria-label="Komşu bağlantıları" style="min-width:520px"></svg></div><p class="not" id="dnKomsuNot"></p></div>
+  </div>
+  <h2>Kritik durumlar</h2>
+  <div class="esit">
+    <div class="kutu"><div id="dnKriz"></div><p id="dnKrizSonuc" style="margin:0"></p><p class="not" style="margin:0">Yıllık enerjiyle kaba hesap: kaybolan üretimden önce net ihracat düşülür, kalan talebe bölünür. Depolar, yedek santraller ve saatlik pik hesaba girmez.</p></div>
+    <div id="dnKrizBar"></div>
+  </div>
+  <h2>Türkiye'nin bir günü</h2>
+  <p>Saatlik tüketim ve her kaynağın günlük toplamı EPİAŞ bülteninden. Güneşi, rüzgârı, suyu ve nükleeri değiştir, gaza ne kadar ihtiyaç kaldığını izle.</p>
+  <div class="dugmeler" id="dnGunSec"><button data-dngun="kis">5 Aralık 2026, kış</button><button data-dngun="bahar">20 Mayıs 2026, bahar</button><button id="dnSifir">Gerçek güne dön</button></div>
+  <div class="cift">
+    <figure class="buyuk"><figcaption>Üretim ve tüketim, GW</figcaption><p class="ozet" id="dnGunO"></p><svg id="dnGun"></svg></figure>
+    <aside id="dnAyar"></aside>
+  </div>
+  <p id="dnGunYazi" class="sonuc" style="margin-top:14px"></p>
+  <p class="not">Günlük toplamlar resmî, saatlere dağıtım modeldir: baraj en yüksek saatleri kapatır, kalanı sırayla linyit, ithal kömür ve gaz doldurur. Bültendeki üretim ve tüketim toplamları birebir örtüşmediği için modelin gazı bültenden biraz farklı çıkar (kışın 60, bültende 70 GWh; baharda 137, bültende 107 GWh). Karbon katsayıları varsayımdır: linyit 1,0, ithal kömür 0,9, gaz 0,4 ton/MWh.</p>
+  <h2>Neden yüksek gerilim?</h2>
+  <div class="esit">
+    <div class="kutu"><label class="kayar" for="dnP"><span>Taşınan güç<b id="dnPD"></b></span><input id="dnP" type="range" min="5" max="600" step="5" value="100"></label><label class="kayar" for="dnL"><span>Mesafe<b id="dnLD"></b></span><input id="dnL" type="range" min="10" max="400" step="10" value="100"></label><p class="not" style="margin:0">Hat direnci 0,06 Ω/km, 400 kV için faz başına üç iletken varsayıldı. Güç katsayısı 0,95.</p></div>
+    <div><table class="tablo"><thead><tr><th>Gerilim</th><th>Akım</th><th>Kayıp</th><th>Taşınana oranı</th></tr></thead><tbody id="dnHat"></tbody></table></div>
+  </div>
+  <h2>Gündemden dersler</h2>
+  <div id="dnGundem"></div>
+</section>
+
+<section class="sayfa" id="ilce" hidden>
+  <h2>Bir ilçenin 24 saati</h2>
+  <p class="giris" id="altyazi"></p>
+  <div class="dugmeler"><button id="modSenaryo" aria-pressed="true">İncele</button><button id="modNobet" aria-pressed="false">Kontrol odası tatbikatı</button></div>
+  <div class="gosterge" id="ilGosterge" aria-label="Anlık değerler"></div>
+  <div class="cift">
+    <div><div class="yuzey" id="haritaKap" tabindex="-1"><svg id="harita" viewBox="0 0 1056 604" role="group" aria-label="İlçenin 33 baralı şebekesi"></svg></div>
+      <p class="lejant"><span><i style="background:var(--ok)"></i>yüklenme %60 altı</span><span><i style="background:var(--wr)"></i>%60-90</span><span><i style="background:var(--bd)"></i>%90 üstü</span><span><i class="kesik"></i>açık hat</span><span>Numara hattın kendisidir: dokun, sonra aç ya da kapat. Kırmızı kW, o bölgenin trafosu aşırı yüklü demektir.</span></p></div>
+    <aside>
+      <div id="nobetPanel" hidden></div>
+      <div id="uyari" class="durumY" role="status"></div>
+      <div id="secili"></div>
+      <div class="dugmeler"><button id="ipucu">İpucu ver</button><button id="geri">Geri al</button><button id="ilk">İlk düzen</button><button id="eniyi">En iyi düzeni ara</button></div>
+      <ol id="gunluk" hidden></ol>
+    </aside>
+  </div>
+
+  <div id="senaryoAlani">
+    <h2>İlçe değişirse ne olur?</h2>
+    <p>Birden fazlasını birlikte seçebilirsin.</p>
+    <div id="hazir" class="dugmeler" aria-label="Üst üste seçilen değişiklikler"></div>
+    <div id="gunSec" class="dugmeler" aria-label="Gün"><button data-gun="kis">5 Aralık 2026, kış</button><button data-gun="bahar">20 Mayıs 2026, bahar</button></div>
+    <div id="ayarlar" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <label class="kayar" for="ayEv"><span>Elektrikli araçlı ev<b id="ayEvD"></b></span><input id="ayEv" type="range" min="0" max="100" step="5"></label>
+      <label class="kayar" for="ayGunes"><span>Çatısında panel olan ev<b id="ayGunesD"></b></span><input id="ayGunes" type="range" min="0" max="100" step="5"></label>
+      <label class="kayar" for="ayRuzgar"><span>Rüzgâr türbini, 900 kW<b id="ayRuzgarD"></b></span><input id="ayRuzgar" type="range" min="0" max="4" step="1"></label>
+      <label class="kayar" for="aySaat"><span>Haritadaki saat<b id="aySaatD"></b></span><input id="aySaat" type="range" min="0" max="23.5" step="0.5"></label>
+    </div>
+    <p id="yorum"></p>
+    <div class="grafikler">
+      <figure><figcaption>Şebekeden çekilen güç, MW</figcaption><p class="ozet" id="gNetO"></p><svg id="gNet"></svg></figure>
+      <figure><figcaption>Tüketim ve yerel üretim, MW</figcaption><p class="ozet" id="gUretO"></p><svg id="gUret"></svg></figure>
+      <figure><figcaption>Hat kaybı, kW</figcaption><p class="ozet" id="gKayipO"></p><svg id="gKayip"></svg></figure>
+      <figure><figcaption>En düşük ve en yüksek gerilim, pu</figcaption><p class="ozet" id="gGerO"></p><svg id="gGer"></svg></figure>
+    </div>
+    <p class="not">Grafiğe dokununca harita o saate gider. Kesikli gri çizgi, aynı şebekeyle bugünkü ilçedir.</p>
+
+    <h2>Piyasa: PTF ve SMF</h2>
+    <p>PTF, bir gün önceden belirlenen saatlik fiyattır. SMF, o saat geldiğinde dengeyi sağlayan son santralin fiyatıdır. Tüketimini yanlış tahmin eden şirket, farkı dengesizlik fiyatından öder.</p>
+    <div class="cift">
+      <figure class="buyuk"><figcaption>Saatlik fiyat, TL/MWh</figcaption><p class="ozet" id="pyFiyatO"></p><svg id="pyFiyat"></svg></figure>
+      <aside><label class="kayar" for="pySapma"><span>Tahmin hatan<b id="pySapmaD"></b></span><input id="pySapma" type="range" min="0" max="30" step="1"></label><p class="not" style="margin:0" id="pyYazi"></p></aside>
+    </div>
+    <div class="para" id="pyPara"></div>
+
+    <h2>Senaryoları yan yana koy</h2>
+    <div class="dugmeler"><button id="kaydet">Bu denemeyi listeye ekle</button></div>
+    <div class="scroll"><table class="tablo genis" id="karsilastir"><thead><tr><th>Senaryo</th><th>Pik</th><th>Pik saati</th><th>Günlük kayıp</th><th>En düşük gerilim</th><th>En yüksek gerilim</th><th>En dolu hat</th><th>Aşırı yüklü</th><th>Günlük alım</th><th>Geri akış</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="not">Tablo, haritada kurulu olan anahtar düzeni, iletkenler ve seçili günle hesaplanır.</p>
+  </div>
+
+  <h2>Kuşlar ve çiçekler: hat iletkenleri</h2>
+  <p>Bu adlar trafoların değil, havai hat iletkenlerinin kod adlarıdır. Kuşlar çelik özlü alüminyumdur (ACSR), orta ve yüksek gerilimde kullanılır. Çiçekler tam alüminyumdur (AAC), daha çok alçak gerilimde görülür. Haritada bir hatta dokunup iletkenini değiştirebilirsin.</p>
+  <div class="scroll"><table class="tablo orta" id="iletkenTablo"><thead><tr><th>Kod adı</th><th>Türkçesi</th><th>Aile</th><th>Alüminyum</th><th>Direnç</th><th>Akım kapasitesi</th></tr></thead><tbody></tbody></table></div>
+  <p class="not">Direnç: Öznur Kablo kataloğu, 20 °C, doğru akım. Akım: Prysmian kataloğu, iletken 75 °C, hava 25 °C.</p>
+
+  <h2>Ne gerçek, ne varsayım?</h2>
   <div class="uc">
-    <div><h3>Güç akışı</h3><p>Her değişiklikte 33 bara için Newton-Raphson çözülür: P ve Q bilinir, gerilim genliği ve açısı aranır. Hat akımı I = ΔV / Z, kayıp I²R formülünden gelir.</p><p id="sinama"></p></div>
-    <div><h3>Neden hat açıp kapatıyoruz?</h3><p>Dağıtım şebekesi halka kurulur ama ağaç gibi, radyal işletilir. Bir bağlantı hattını kapatınca halka oluşur; halkadan başka bir hattı açınca yük daha kısa ya da daha boş yola geçer. Kayıp akımın karesiyle büyüdüğü için yükü dağıtmak onu düşürür.</p></div>
-    <div><h3>Ne gerçek, ne varsayım?</h3><p>Hat dirençleri ve temel yükler IEEE 33 baralı test şebekesidir (Baran ve Wu, 1989). Mahalle adları, saatlik eğriler, araç, güneş ve rüzgâr profilleri ile hat akım sınırları (300, 180, 120 A) bu oyunun varsayımıdır. Gerilim sınırı ±%10'dur (EN 50160). Harita ölçekli değildir.</p></div>
+    <div><h3>Şebeke</h3><p>Hat dirençleri ve bağlantılar IEEE 33 baralı test şebekesidir (Baran ve Wu, 1989). Gerilimi 12,66 kV; Türkiye'de dağıtım çoğunlukla 34,5 kV olduğu için tezgâhta onu kullanabilirsin. Hat akım sınırları ve uzunluklar varsayımdır.</p><p id="sinama"></p></div>
+    <div><h3>Tüketim</h3><p>Ev başına ayda 200 kWh, Türkiye ortalamasına yakın. Bir bölgede 50 ile 215 ev var. Çarşı 200-250 kW, fabrikalar 600-900 kW çekiyor. Saatlik eğrilerin biçimi varsayımdır. Araç başına yılda 13.581 km TÜİK verisidir.</p></div>
+    <div><h3>Fiyat ve hava</h3><p>PTF, SMF ve dengesizlik fiyatları EPİAŞ günlük bültenlerinden alınmış iki gerçek gündür, canlı değildir. Rüzgârın gün içi biçimi de aynı bültenden. Güneş eğrisi açık gün varsayımıdır.</p></div>
   </div>
 </section>
+
+<section class="sayfa" id="sokak" hidden>
+  <h2>Sokak: üç faz nasıl paylaşılır?</h2>
+  <p class="giris">Trafodan sokağa dört tel çıkar: L1, L2, L3 ve nötr. Tek fazlı bir ev bunlardan birine ve nötre bağlanır. Eve dokun, fazını değiştir, nötrün nasıl dolduğunu izle.</p>
+  <div class="dugmeler" id="skHazir"><button data-h="ilk">Dengesiz başlangıç</button><button data-h="l1">Hepsi L1</button><button data-h="denge">Fazlara dengeli dağıt</button><button data-h="uc">Hepsi üç fazlı</button><button data-h="arac">Herkeste araç şarjı aç / kapat</button></div>
+  <div class="gosterge" id="skGosterge"></div>
+  <div class="cift">
+    <div><div class="yuzey"><svg id="skSvg" viewBox="0 0 900 410" role="group" aria-label="Sokak hattı ve on iki ev"></svg></div>
+    <p class="not">Çizgi kalınlığı akımdır, kırmızı tel sınırını aşmıştır. Evdeki volt değeri faz ile nötr arasıdır.</p></div>
+    <aside><div id="skPanel" style="display:grid;gap:12px"></div><label for="skIlt">Sokağın iletkeni<select id="skIlt"></select></label></aside>
+  </div>
+  <div class="esit" style="margin-top:24px">
+    <div><h3>Fazörler: akımlar toplanınca</h3><svg id="fzSvg" viewBox="0 0 380 330" style="max-width:460px"></svg></div>
+    <div><h3>Okuma rehberi</h3><p>Gri kesikli oklar gerilimdir, aralarında 120° vardır. Renkli oklar faz akımlarıdır. Üç ok eşit uzunluktaysa toplamları sıfır olur ve nötr boş kalır.</p><p>Biri uzarsa fark mavi okla nötrden döner. Nötrden akım geçince ev iki kez kaybeder: fazda ve dönüşte. Ayrıca boş fazdaki evlerin gerilimi yükselebilir.</p><p>Üç faz aynı gücü üçte bir akımla taşır. Motorlar için de dönen alanı kendiliğinden verir; bu yüzden atölye, asansör ve hızlı şarj üç fazlıdır.</p></div>
+  </div>
+  <div class="kutu" id="skGorev" style="margin-top:28px"></div>
+  <p class="not">Varsayımlar: direk arası 35 m, trafo çıkışı 400 V sabit, nötr kesiti faz kadar, nötr yalnız trafoda topraklı. Sınır EN 50160: 230 V ±%10.</p>
+</section>
+
+<section class="sayfa" id="ev" hidden>
+  <h2>Evin içi: fatura nasıl oluşur?</h2>
+  <p class="giris">Cihazlara dokunup aç ya da kapat. Lambayı, saati, tarifeyi ve bağlantıyı değiştir.</p>
+  <div class="gosterge" id="evGosterge"></div>
+  <div class="cift">
+    <div class="yuzey"><svg id="evSvg" viewBox="0 0 716 404" role="group" aria-label="Evin cihazları"></svg></div>
+    <aside id="evAyar">
+      <div><h3>Lamba</h3><div class="dugmeler"><button data-tip="led">LED</button><button data-tip="halojen">Halojen</button><button data-tip="akkor">Akkor</button></div></div>
+      <label class="kayar" for="evAmpul"><span>Akşam yanan lamba<b id="evAmpulD"></b></span><input id="evAmpul" type="range" min="2" max="20" step="1"></label>
+      <div><h3>Kaydırılabilen işler ne zaman?</h3><div class="dugmeler"><button data-zaman="gunduz">11:00</button><button data-zaman="puant">19:00</button><button data-zaman="gece">23:00</button></div></div>
+      <div><h3>Tarife</h3><div class="dugmeler"><button data-tarife="tek">Tek zamanlı</button><button data-tarife="uc">Üç zamanlı</button></div></div>
+      <div><h3>Bağlantı</h3><div class="dugmeler"><button data-evfaz="1">Tek faz, 40 A</button><button data-evfaz="3">Üç faz, 3 × 25 A</button></div></div>
+    </aside>
+  </div>
+  <div class="grafikler">
+    <figure><figcaption>Evin saatlik tüketimi, kWh</figcaption><svg id="evGraf"></svg></figure>
+    <figure><figcaption>O saatte eklenen 1 kWh enerjinin fiyatı, TL (dağıtım ve vergi hariç)</figcaption><svg id="evGrafF"></svg></figure>
+  </div>
+  <h2>Fatura satır satır</h2>
+  <div class="esit"><table class="tablo" id="evFatura"></table><div class="elle" id="evElle"></div></div>
+  <h2>LED faturayı ne kadar değiştirir?</h2>
+  <div id="evLed" style="max-width:760px"></div>
+  <h2>Aynı ev başka ülkede olsa</h2>
+  <label for="evUlke" style="display:block;max-width:420px">Ülke<select id="evUlke"></select></label>
+  <p class="sonuc" id="evUlkeSonuc" style="margin-top:12px"></p>
+  <div class="kutu" id="evGorev" style="margin-top:28px"></div>
+  <p class="not">Tarife: EPDK, 4 Nisan 2026'dan beri geçerli mesken birim fiyatları. Tek zamanlıda günde 8 kWh'e kadar düşük kademe uygulanır. Üç zamanlıda gündüz 06-17, puant 17-22, gece 22-06. Yılda 3.000 kWh üstü tüketen ev 2027'de son kaynak tarifesine geçer ve bu hesap geçersiz olur. Cihaz güçleri, süreleri ve sigorta değerleri varsayımdır. Ülke fiyatları: Eurostat, 2026 ilk yarı, vergiler dahil.</p>
+</section>
+
+<footer><p class="not">Ülke verileri: Our World in Data ve Ember. Toptan fiyat: 23 Aralık 2026'ya kadar 30 günlük ortalama. Komşu hatları: Electricity Maps ve Ember. Fiyat günleri: EPİAŞ günlük bültenleri. Bu bir öğrenme aracıdır, gerçek proje hesabının yerine geçmez.</p></footer>
 
 <dialog id="rapor" aria-labelledby="raporBaslik"></dialog>
 <div id="ipucuKutu" hidden></div>
 <script src="cozucu.js"></script>
 <script src="sehir.js"></script>
+<script src="ulkeler.js"></script>
 <script src="grafik.js"></script>
 <script src="harita.js"></script>
 <script src="oyun.js"></script>
+<script src="tezgah.js"></script>
+<script src="harmonik.js"></script>
+<script src="notlar.js"></script>
+<script src="dunya.js"></script>
+<script src="sokak.js"></script>
+<script src="ev.js"></script>
+<script src="ana.js"></script>
 </body>
 </html>

@@ -8,10 +8,8 @@
  * Çözücü hem radyal hem halkalı şebekede çalışır. Kaynağa bağlı olmayan
  * baralar hesaba katılmaz, "enerjisiz" olarak işaretlenir.
  */
-const SBAZ = 10;                                   // MVA
-const VBAZ = 12.66;                                // kV (faz arası)
-const ZBAZ = VBAZ * VBAZ / SBAZ;                   // ohm
-const IBAZ = SBAZ * 1000 / (Math.sqrt(3) * VBAZ);  // A
+const SBAZ = 10;       // MVA
+const VBAZ = 12.66;    // kV, faz arası (IEEE 33 baralı şebeke; başka gerilim gucAkisi'na verilebilir)
 
 /** Kaynaktan (bara 0) kapalı hatlarla ulaşılabilen baralar. */
 function enerjiliBaralar(n, hatlar, acik) {
@@ -52,8 +50,12 @@ function gauss(A, b) {
  * hatlar: [{i, j, r, x, imax}]  r, x ohm; imax amper
  * yuk   : [{p, q}]              kW, kvar (bara sırasıyla)
  * acik  : Set                   açık hatların sıra numaraları
+ * vbaz  : kV, faz arası
+ * izle  : dizi verilirse her adımın V, A, fark ve Jacobian değerleri içine yazılır
  */
-function gucAkisi(hatlar, yuk, acik) {
+function gucAkisi(hatlar, yuk, acik, { vbaz = VBAZ, izle = null } = {}) {
+  const ZBAZ = vbaz * vbaz / SBAZ;                   // ohm
+  const IBAZ = SBAZ * 1000 / (Math.sqrt(3) * vbaz);  // A
   const n = yuk.length;
   const enerjili = enerjiliBaralar(n, hatlar, acik);
   const kapali = (h, k) => !acik.has(k) && enerjili[h.i];
@@ -87,6 +89,7 @@ function gucAkisi(hatlar, yuk, acik) {
       fark[r] = -yuk[i].p / 1000 / SBAZ - P[i];
       fark[r + m] = -yuk[i].q / 1000 / SBAZ - Q[i];
     });
+    if (izle) izle.push({ V: [...V], A: [...A], P: [...P], Q: [...Q], fark: [...fark], bara: [...bara], J: null });
     if (fark.every(f => Math.abs(f) < 1e-8)) { yakinsadi = true; break; }
 
     const J = Array.from({ length: 2 * m }, () => new Float64Array(2 * m));
@@ -102,6 +105,7 @@ function gucAkisi(hatlar, yuk, acik) {
         J[r][k] = h; J[r][k + m] = nn; J[r + m][k] = -nn; J[r + m][k + m] = h;
       }
     }));
+    if (izle) izle[izle.length - 1].J = J.map(s => [...s]);
     const dx = gauss(J, fark);
     if (!dx) break;
     bara.forEach((i, r) => { A[i] += dx[r]; V[i] *= 1 + dx[r + m]; });
@@ -129,7 +133,7 @@ function gucAkisi(hatlar, yuk, acik) {
   let hatSayisi = 0;
   hatlar.forEach((h, k) => { if (kapali(h, k)) hatSayisi++; });
   return {
-    yakinsadi, iterasyon, V, A, hat, enerjili, enDusuk,
+    yakinsadi, iterasyon, G, B, V, A, hat, enerjili, enDusuk,
     vmin: V[enDusuk],
     vmax: Math.max(...canli.map(i => V[i])),
     kayip: hat.reduce((t, h) => t + h.kayip, 0),
@@ -137,6 +141,29 @@ function gucAkisi(hatlar, yuk, acik) {
     halka: hatSayisi - (canli.length - 1),                             // 0 ise radyal
     karanlik: yuk.reduce((t, y, i) => t + (enerjili[i] ? 0 : y.tuketim === undefined ? y.p : y.tuketim + y.ev), 0), // kW, verilemeyen
   };
+}
+
+/**
+ * Üç faz kısa devre, IEC 60909 başlangıç akımı: Ik'' = c * Un / (sqrt(3) * |Zk|).
+ * Zk, arıza noktasından görülen empedanstır: Y matrisi arıza barası için ters çözülür.
+ * Yükler ihmal edilir. sk: kaynağın kısa devre gücü, MVA; kaynakta R/X = 0.1. Sonuç kA.
+ */
+function kisaDevre(hatlar, n, acik, bara, vbaz, sk, c = 1.1) {
+  const enerjili = enerjiliBaralar(n, hatlar, acik);
+  if (!enerjili[bara]) return 0;
+  const bar = [...Array(n).keys()].filter(i => enerjili[i]), sira = new Map(bar.map((b, r) => [b, r])), m = bar.length;
+  const M = Array.from({ length: 2 * m }, () => new Float64Array(2 * m));   // [G -B; B G]
+  const ekle = (i, j, g, b) => { M[i][j] += g; M[i + m][j + m] += g; M[i][j + m] -= b; M[i + m][j] += b; };
+  hatlar.forEach((h, k) => {
+    if (acik.has(k) || !enerjili[h.i]) return;
+    const z2 = h.r * h.r + h.x * h.x, g = h.r / z2, b = -h.x / z2, i = sira.get(h.i), j = sira.get(h.j);
+    ekle(i, i, g, b); ekle(j, j, g, b); ekle(i, j, -g, -b); ekle(j, i, -g, -b);
+  });
+  const zk = c * vbaz * vbaz / sk, xk = zk / Math.sqrt(1 + 0.01), rk = 0.1 * xk;
+  ekle(sira.get(0), sira.get(0), rk / (zk * zk), -xk / (zk * zk));
+  const sag = new Float64Array(2 * m), a = sira.get(bara); sag[a] = 1;       // 1 A bas, gerilimi oku
+  const v = gauss(M, sag);
+  return c * vbaz / (Math.sqrt(3) * Math.hypot(v[a], v[a + m]));
 }
 
 /** Verilen hattın üzerinde bulunduğu halkanın hatları (hat halkada değilse boş). */
@@ -186,4 +213,4 @@ function duzenAra(hatlar, yuk, acik, arizali = new Set(), vmin = 0.9) {
 }
 
 if (typeof module !== 'undefined')
-  module.exports = { gucAkisi, halkaHatlari, enIyiDegisim, duzenAra, enerjiliBaralar };
+  module.exports = { gucAkisi, kisaDevre, halkaHatlari, enIyiDegisim, duzenAra, enerjiliBaralar };

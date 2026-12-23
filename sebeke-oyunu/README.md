@@ -1,25 +1,28 @@
-# Şebeke Nöbeti
+# Güç Sistemleri Atölyesi
 
-33 baralı bir dağıtım şebekesini yönettiğin simülasyon oyunu. Kurulum yok: `index.html` dosyasını tarayıcıda aç.
+Şebeke çizerek, ülkeleri karşılaştırarak ve bir evin faturasına inerek güç sistemlerini öğreten tarayıcı uygulaması.
+Kurulum yok: `index.html` dosyasını tarayıcıda aç.
 
-- **Senaryo:** elektrikli araç, çatı güneşi ve rüzgâr paylarını değiştir; 24 saatlik pik, üretim, kayıp ve gerilim grafiklerini gör, denemeleri yan yana koy.
-- **Nöbet:** saat işlerken hatları açıp kapatarak kaybı, gerilimi ve yüklenmeyi yönet, arızada şehri başka yoldan besle.
+## Dosyalar, okuma sırasıyla
 
-## Dosyalar (okuma sırasıyla)
-
-| Dosya | İçinde ne var |
+| Dosya | Ne yapar |
 |---|---|
-| `cozucu.js` | Newton-Raphson güç akışı, halka bulma, dal değişimiyle düzen arama |
-| `sehir.js` | IEEE 33 bara verisi, saatlik yük, araç, güneş ve rüzgâr eğrileri, senaryolar |
-| `oyun.js` | Oyunun durumu, senaryo hesabı, nöbet kuralları ve hedefler |
-| `harita.js`, `grafik.js` | Haritanın ve 24 saatlik grafiklerin çizimi |
-| `test/` | Çözücünün pandapower ile karşılaştırması |
+| `cozucu.js` | Newton-Raphson güç akışı, 3 faz kısa devre, en iyi anahtar düzenini arama |
+| `tezgah.js` | Kendi şebekeni çizme, elle hesap, Newton-Raphson adımları |
+| `harmonik.js` | Frekans taraması ve harmonik yük akışı |
+| `notlar.js` | İngilizce soru, Türkçe açıklama biçiminde çalışma notları |
+| `ulkeler.js`, `dunya.js` | Ülke verileri, komşu bağlantıları, kritik durumlar, Türkiye'nin bir günü, gündem |
+| `sehir.js`, `harita.js`, `oyun.js` | 33 baralı ilçe: yükler, araç, güneş, rüzgâr, PTF, SMF, tatbikat |
+| `sokak.js` | 400/230 V dört telli hat: faz dengesi, nötr akımı |
+| `ev.js` | Cihazlar, LED, tarifeler, fatura |
+| `grafik.js`, `ana.js`, `stil.css` | Çizgi grafikleri, bölümler arası geçiş, görünüm |
 
-## Doğrulama
+## Sınama
 
-`node test/dogrula.js`. Özgün düzende 202,68 kW kayıp ve 0,9131 pu, pandapower `case33bw` ile aynı. 7, 9, 14, 32, 37 açıkken 139,55 kW.
+`node test/dogrula.js` sonuçları pandapower ve bağımsız numpy hesabıyla karşılaştırır.
 
-## Varsayımlar
+## Gerçek veri ve varsayım
 
-Hat dirençleri ve temel yükler Baran ve Wu (1989) şebekesindendir. Saatlik eğriler, araç, güneş ve rüzgâr profilleri, hat akım sınırları ve mahalle adları varsayımdır; hepsi `sehir.js` içinde VARSAYIM diye işaretlidir. Yerel üretim güç faktörü 1 kabul edilir.
-Düzen araması sezgiseldir, bulduğu düzenin mutlak en iyi olduğu garanti değildir.
+Ülke üretimleri Our World in Data ve Ember, hane fiyatları Eurostat, piyasa fiyatları EPİAŞ günlük bülteni (5 Aralık 2026 ve 20 Mayıs 2026), mesken tarifesi EPDK (4 Nisan 2026), iletkenler Öznur ve Prysmian katalogları.
+Saatlik yük eğrileri, cihaz süreleri, hat uzunlukları ve akım sınırları varsayımdır; kodda VARSAYIM diye işaretlidir.
+Fiyatlar canlı değildir. Öğrenme aracıdır, proje hesabının yerine geçmez.

@@ -1,4 +1,4 @@
-/* Şehir haritası: bir kez çizilir, sonra her çözümde yalnızca renkler ve yazılar güncellenir. */
+/* İlçe haritası: bir kez çizilir, sonra her çözümde yalnızca renkler ve yazılar güncellenir. */
 const KONUM = [[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10.25,1],[11.2,0],[11.2,1],[10,2],[8,2],[8,3],[9,3],[10,3],
   [1,0],[3,0],[7,0],[9,0],[2,2],[2,3],[2,4],[5,2],[5,3],[4,3],[4,4],[6,4],[7,4],[8,4],[10,4]]
   .map(([s, r]) => [40 + s * 84, 72 + r * 116]);
@@ -28,7 +28,7 @@ function haritaKur(svg, sec) {
       cati.push(el('path', { d: `M${hx + 9} ${-hh - 7.5} l7 6.6 l-3 0 l-6 -5.6z`, class: 'panel' }, b));
     } else if (TUR[i] === 'c') { kutu(0, 14, 34); kutu(17, 16, 24); for (let c = 0; c < 4; c++) { cam(3, -30 + c * 7); if (c < 3) { cam(20, -20 + c * 7); cam(26, -20 + c * 7); } }
     } else if (TUR[i] === 's') { kutu(0, 34, 15); kutu(3, 5, 34); kutu(11, 5, 28); for (let c = 0; c < 4; c++) cam(4 + c * 8, -10);
-    } else { el('circle', { cx: -8, cy: -30, r: 13, fill: 'none', stroke: '#E6EDF3', 'stroke-width': 2.5 }, b); el('circle', { cx: 8, cy: -30, r: 13, fill: 'none', stroke: '#E6EDF3', 'stroke-width': 2.5 }, b); }
+    } else { el('circle', { cx: -8, cy: -30, r: 13, fill: 'none', stroke: '#14212B', 'stroke-width': 2.5 }, b); el('circle', { cx: 8, cy: -30, r: 13, fill: 'none', stroke: '#14212B', 'stroke-width': 2.5 }, b); }
     let kanat = null;
     if (TURBIN_YERI.includes(i)) {
       kanat = el('g', {}, b);
@@ -41,9 +41,10 @@ function haritaKur(svg, sec) {
     const yx = SOLA.has(i) ? x - 8 : x + 8, yon = yx < x ? 'end' : 'start';
     el('text', { x: yx, y: y + 27, 'text-anchor': yon, class: 'ad' }, g, ADLAR[i]);
     const ger = el('text', { x: yx, y: y + 42, 'text-anchor': yon, class: 'ger' }, g);
+    const yuk = el('text', { x: yx < x ? x - 13 : x + 13, y: y + 57, 'text-anchor': yon, class: 'ger' }, g);
     el('rect', { x: x - 14, y: y - 40, width: 58, height: 86, fill: 'transparent' }, g);
     tikla(g, () => sec('bara', i));
-    harita.bara.push({ g, r, ger, cati, kanat, sarj });
+    harita.bara.push({ g, r, ger, yuk, cati, kanat, sarj });
   });
   let onceki = performance.now();
   const sakin = matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,6 +68,8 @@ function haritaGuncelle(d) {
     const acik = d.acik.has(k), hat = s.hat[k], canli = !acik && s.yakinsadi && s.enerjili[HATLAR[k].i];
     h.ln.setAttribute('class', 'ln' + (acik ? ' acik' : canli ? '' : ' olu'));
     h.ln.style.stroke = canli ? yukRengi(hat.yuzde) : '';
+    const c0 = ILETKENLER[HATLAR[k].iletken];           // kalın iletken haritada da kalın
+    h.ln.style.strokeWidth = c0 && !acik ? 4 + c0.mm2 / 30 : '';
     const guc = canli ? hat.p : 0;
     h.hiz = Math.abs(guc) < 5 ? 0 : Math.sign(guc) * (14 + 60 * Math.min(1, Math.abs(guc) / 3000));
     h.flow.style.display = h.hiz ? '' : 'none';
@@ -80,10 +83,15 @@ function haritaGuncelle(d) {
     b.g.classList.toggle('karanlik', !canli); b.g.classList.toggle('sec', d.secili[0] === 'bara' && d.secili[1] === i);
     b.r.setAttribute('class', 'bara' + (kotu || !canli ? ' kotu' : ''));
     b.ger.setAttribute('class', 'ger' + (kotu || !canli ? ' kotu' : ''));
-    b.ger.textContent = canli ? sayi(v, 3) : 'elektrik yok';
+    b.ger.textContent = canli ? sayi(v, 3) : 'enerjisiz';
+    if (i) {                                               // ne kadar ev, ne kadar güç
+      const kw = y.tuketim + y.ev, dolu = trafoDoluluk(y, i) > 100;
+      b.yuk.textContent = sayi(kw) + ' kW';
+      b.yuk.setAttribute('class', 'ger' + (dolu && canli ? ' kotu' : ''));
+    }
     b.cati.forEach((c, n) => { c.style.display = d.sen.gunes > n * 0.5 ? '' : 'none'; c.style.opacity = y.gunes > 0 ? 1 : .45; });
     if (b.kanat) { const var_ = TURBIN_YERI.indexOf(i) < d.sen.ruzgar; b.kanat.style.display = var_ ? '' : 'none'; b.donme = var_ && canli ? 60 + y.ruzgar * .5 : 0; }
-    const oran = haneSayisi(i) ? y.ev / (haneSayisi(i) * SARJ_KW) : 0;       // o an şarjdaki araç oranı
-    b.sarj.forEach((c, n) => { c.style.display = canli && oran > [0.005, 0.08, 0.16][n] ? '' : 'none'; });
+    const oran = haneSayisi(i) ? y.ev / haneSayisi(i) : 0;       // hane başına şarj, kW
+    b.sarj.forEach((c, n) => { c.style.display = canli && oran > [0.02, 0.3, 0.7][n] ? '' : 'none'; });
   });
 }
