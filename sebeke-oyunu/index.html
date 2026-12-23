@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Şebeke Nöbeti</title>
+<meta name="claude:search" content="Dağıtım şebekesi simülasyon oyunu. 33 mahalleli bir şehirde hatları açıp kapatarak kaybı, gerilimi ve yüklenmeyi yönetirsin. Senaryo modunda elektrikli araç, çatı güneşi ve rüzgâr türbini paylarını değiştirip 24 saatlik pik, kayıp ve gerilim grafiklerini karşılaştırırsın. Sonuçlar tarayıcıda çalışan Newton-Raphson güç akışından gelir. Koyu renkli kontrol odası görünümü.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header>
+  <h1>Şebeke Nöbeti</h1>
+  <nav aria-label="Mod">
+    <button id="modSenaryo" aria-pressed="true">Senaryo</button>
+    <button id="modNobet" aria-pressed="false">Nöbet</button>
+  </nav>
+  <p id="altyazi"></p>
+</header>
+
+<section id="gosterge" aria-label="Anlık değerler"></section>
+
+<main>
+  <div id="haritaKap" tabindex="-1"><svg id="harita" viewBox="0 0 1056 590" role="group" aria-label="Şehrin 33 baralı şebekesi"></svg></div>
+  <aside>
+    <div id="nobetPanel" hidden></div>
+    <div id="uyari" role="status"></div>
+    <div id="secili"></div>
+    <div class="dugmeler">
+      <button id="ipucu">İpucu ver</button>
+      <button id="geri">Geri al</button>
+      <button id="ilk">İlk düzen</button>
+      <button id="eniyi">En iyi düzeni ara</button>
+    </div>
+    <ol id="gunluk" hidden></ol>
+  </aside>
+</main>
+<p id="lejant">
+  <span><i style="background:var(--ok)"></i>yüklenme %60 altı</span><span><i style="background:var(--wr)"></i>%60-90</span><span><i style="background:var(--bd)"></i>%90 üstü</span><span><i class="kesik"></i>açık hat</span><span>Akan çizgiler gücün yönünü gösterir. Numaralar hatların kendisi: dokun, sonra aç ya da kapat.</span>
+</p>
+
+<section id="senaryoAlani">
+  <h2>Mahalle değişirse ne olur?</h2>
+  <div id="hazir" class="dugmeler" aria-label="Hazır senaryolar"></div>
+  <div id="ayarlar">
+    <label for="ayEv"><span>Elektrikli araçlı hane <b id="ayEvD"></b></span><input id="ayEv" type="range" min="0" max="100" step="5"></label>
+    <label for="ayGunes"><span>Çatısında panel olan hane <b id="ayGunesD"></b></span><input id="ayGunes" type="range" min="0" max="100" step="5"></label>
+    <label for="ayRuzgar"><span>Rüzgâr türbini, 900 kW <b id="ayRuzgarD"></b></span><input id="ayRuzgar" type="range" min="0" max="4" step="1"></label>
+    <label for="aySaat"><span>Haritadaki saat <b id="aySaatD"></b></span><input id="aySaat" type="range" min="0" max="23.5" step="0.5"></label>
+    <label for="ayAkilli" class="kutu"><input id="ayAkilli" type="checkbox"><span>Akıllı şarj: araçlar geceye kaysın</span></label>
+  </div>
+  <p id="yorum"></p>
+  <div id="grafikler">
+    <figure><figcaption>Trafodan çekilen güç, MW</figcaption><p class="ozet" id="gNetO"></p><svg id="gNet"></svg></figure>
+    <figure><figcaption>Tüketim ve yerel üretim, MW</figcaption><p class="ozet" id="gUretO"></p><svg id="gUret"></svg></figure>
+    <figure><figcaption>Hat kaybı, kW</figcaption><p class="ozet" id="gKayipO"></p><svg id="gKayip"></svg></figure>
+    <figure><figcaption>En düşük ve en yüksek gerilim, pu</figcaption><p class="ozet" id="gGerO"></p><svg id="gGer"></svg></figure>
+  </div>
+  <p class="not">Grafiğe dokununca harita o saate gider. Kesikli gri çizgi, aynı anahtar düzeninde bugünkü mahalledir.</p>
+  <h2>Senaryoları yan yana koy</h2>
+  <div class="dugmeler"><button id="kaydet">Bu denemeyi listeye ekle</button></div>
+  <div class="scroll"><table id="karsilastir"><thead><tr><th>Senaryo</th><th>Trafo piki</th><th>Pik saati</th><th>Günlük kayıp</th><th>En düşük gerilim</th><th>En yüksek gerilim</th><th>En dolu hat</th><th>Trafoya geri akış</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="not">Tablo, haritada şu an kurulu olan anahtar düzeniyle hesaplanır. Düzeni değiştirince bütün satırlar yenilenir.</p>
+</section>
+
+<section id="aciklama">
+  <h2>Nasıl hesaplanıyor?</h2>
+  <div class="uc">
+    <div><h3>Güç akışı</h3><p>Her değişiklikte 33 bara için Newton-Raphson çözülür: P ve Q bilinir, gerilim genliği ve açısı aranır. Hat akımı I = ΔV / Z, kayıp I²R formülünden gelir.</p><p id="sinama"></p></div>
+    <div><h3>Neden hat açıp kapatıyoruz?</h3><p>Dağıtım şebekesi halka kurulur ama ağaç gibi, radyal işletilir. Bir bağlantı hattını kapatınca halka oluşur; halkadan başka bir hattı açınca yük daha kısa ya da daha boş yola geçer. Kayıp akımın karesiyle büyüdüğü için yükü dağıtmak onu düşürür.</p></div>
+    <div><h3>Ne gerçek, ne varsayım?</h3><p>Hat dirençleri ve temel yükler IEEE 33 baralı test şebekesidir (Baran ve Wu, 1989). Mahalle adları, saatlik eğriler, araç, güneş ve rüzgâr profilleri ile hat akım sınırları (300, 180, 120 A) bu oyunun varsayımıdır. Gerilim sınırı ±%10'dur (EN 50160). Harita ölçekli değildir.</p></div>
+  </div>
+</section>
+
+<dialog id="rapor" aria-labelledby="raporBaslik"></dialog>
+<div id="ipucuKutu" hidden></div>
+<script src="cozucu.js"></script>
+<script src="sehir.js"></script>
+<script src="grafik.js"></script>
+<script src="harita.js"></script>
+<script src="oyun.js"></script>
+</body>
+</html>
